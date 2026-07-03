@@ -1,0 +1,4 @@
+.git
+.gitignore
+*.md
+gen_hash.php

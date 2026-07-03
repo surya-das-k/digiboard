@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>DigiBoard — Live</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/theme.css" />
+<style>
+  html, body { height: 100%; overflow: hidden; }
+  body { display: flex; flex-direction: column; }
+
+  /* ---------- header strip ---------- */
+  .board-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: clamp(16px, 2.4vh, 32px) clamp(24px, 4vw, 64px) 0;
+    flex-shrink: 0;
+  }
+  .board-brand { display: flex; align-items: center; gap: 14px; }
+  .board-brand .mark {
+    width: clamp(34px, 3.6vw, 48px); height: clamp(34px, 3.6vw, 48px); border-radius: 10px;
+    background: linear-gradient(135deg, var(--accent-cyan), var(--accent-violet));
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--font-display); font-weight: 700; color: #06090f;
+    font-size: clamp(14px, 1.4vw, 20px);
+  }
+  .board-brand .name {
+    font-family: var(--font-display); font-weight: 600; font-size: clamp(18px, 1.8vw, 26px);
+    letter-spacing: -0.02em;
+  }
+  .board-brand .name .live-dot {
+    display: inline-block; width: 9px; height: 9px; border-radius: 50%;
+    background: var(--accent-green); margin-left: 10px; box-shadow: 0 0 10px var(--accent-green);
+    animation: pulse 2s ease-in-out infinite;
+  }
+  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.35; } }
+
+  .board-clock { text-align: right; font-family: var(--font-mono); }
+  .board-clock .time { font-size: clamp(22px, 2.6vw, 38px); font-weight: 500; letter-spacing: 0.02em; }
+  .board-clock .date { font-size: clamp(11px, 1vw, 15px); color: var(--text-muted); margin-top: 2px; }
+
+  /* ---------- main stage ---------- */
+  .stage {
+    flex: 1; display: flex; align-items: center; justify-content: center;
+    padding: clamp(16px, 3vh, 40px) clamp(24px, 6vw, 100px);
+    position: relative; min-height: 0;
+  }
+
+  .card-frame { width: 100%; max-width: 1100px; height: 100%; max-height: 62vh; position: relative; }
+
+  .notice-slide {
+    position: absolute; inset: 0;
+    border-radius: var(--radius-lg);
+    padding: clamp(28px, 4vw, 64px);
+    display: flex; flex-direction: column; justify-content: center;
+    border-left: 6px solid var(--p-color, var(--accent-cyan));
+    opacity: 0; transform: translateY(16px) scale(0.99);
+    transition: opacity 0.55s ease, transform 0.55s ease;
+    pointer-events: none;
+  }
+  .notice-slide.active { opacity: 1; transform: translateY(0) scale(1); pointer-events: auto; }
+
+  .slide-badges { display: flex; gap: 10px; margin-bottom: clamp(14px, 2vh, 24px); }
+  .slide-badge {
+    font-size: clamp(11px, 0.95vw, 14px); font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em;
+    padding: 5px 14px; border-radius: 20px; color: var(--p-color); background: var(--p-dim);
+  }
+  .slide-badge.cat { color: var(--text-muted); background: rgba(255,255,255,0.06); }
+
+  .slide-title {
+    font-size: clamp(28px, 4.2vw, 56px); font-weight: 700; line-height: 1.12; margin-bottom: clamp(14px, 2vh, 26px);
+  }
+  .slide-content {
+    font-size: clamp(16px, 1.7vw, 26px); line-height: 1.55; color: #dbe1ec;
+    max-height: 40vh; overflow: hidden;
+  }
+  .slide-meta {
+    margin-top: clamp(16px, 2.4vh, 30px); font-family: var(--font-mono);
+    font-size: clamp(11px, 0.9vw, 14px); color: var(--text-faint);
+  }
+
+  /* progress dots */
+  .progress-dots {
+    display: flex; gap: 8px; justify-content: center; margin-top: clamp(14px, 2vh, 22px);
+  }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--border-glass-strong); transition: all 0.3s ease; }
+  .dot.active { width: 26px; border-radius: 5px; background: var(--accent-cyan); }
+
+  /* ---------- ticker ---------- */
+  .ticker-bar {
+    flex-shrink: 0; border-top: 1px solid var(--border-glass);
+    background: rgba(255,255,255,0.02);
+    padding: clamp(10px, 1.6vh, 16px) 0;
+    overflow: hidden; position: relative;
+  }
+  .ticker-track {
+    display: flex; gap: 60px; white-space: nowrap;
+    animation: scroll-left 38s linear infinite;
+    width: max-content;
+  }
+  .ticker-item {
+    font-family: var(--font-mono); font-size: clamp(12px, 1.05vw, 16px); color: var(--text-muted);
+    display: flex; align-items: center; gap: 10px;
+  }
+  .ticker-item .tdot { width: 6px; height: 6px; border-radius: 50%; background: var(--p-color, var(--accent-cyan)); }
+  @keyframes scroll-left { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+  .empty-board {
+    text-align: center; color: var(--text-muted); font-size: clamp(16px, 1.6vw, 22px);
+  }
+  .empty-board .big { font-size: clamp(36px, 4vw, 56px); margin-bottom: 14px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ticker-track { animation: none; }
+  }
+</style>
+</head>
+<body>
+  <header class="board-header">
+    <div class="board-brand">
+      <div class="mark">DB</div>
+      <div class="name">DigiBoard<span class="live-dot" title="Live"></span></div>
+    </div>
+    <div class="board-clock">
+      <div class="time mono" id="clockTime">--:--</div>
+      <div class="date" id="clockDate">—</div>
+    </div>
+  </header>
+
+  <main class="stage">
+    <div class="card-frame" id="cardFrame">
+      <div class="empty-board" id="emptyBoard" style="display:none;">
+        <div class="big">🗒️</div>
+        <div>No notices are live right now.</div>
+      </div>
+    </div>
+  </main>
+
+  <div class="progress-dots" id="progressDots"></div>
+
+  <div class="ticker-bar">
+    <div class="ticker-track" id="tickerTrack"></div>
+  </div>
+
+  <script>
+    const REFRESH_MS = 20000;   // re-poll the API for new notices
+    const SLIDE_MS = 9000;      // time each notice stays on screen
+
+    const cardFrame = document.getElementById("cardFrame");
+    const emptyBoard = document.getElementById("emptyBoard");
+    const progressDots = document.getElementById("progressDots");
+    const tickerTrack = document.getElementById("tickerTrack");
+
+    let notices = [];
+    let activeIndex = 0;
+    let slideTimer = null;
+
+    function escapeHtml(str) {
+      const div = document.createElement("div");
+      div.textContent = str;
+      return div.innerHTML;
+    }
+
+    function priorityClass(p) {
+      return `priority-${p || "normal"}`;
+    }
+
+    function fmtDate(iso) {
+      const d = new Date(iso);
+      return d.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
+    }
+
+    async function fetchNotices() {
+      try {
+        const res = await fetch("/api/notices?active=true");
+        const data = await res.json();
+        const changed = JSON.stringify(data.map(n => n.id)) !== JSON.stringify(notices.map(n => n.id));
+        notices = data;
+        if (changed) {
+          activeIndex = 0;
+          renderSlides();
+          renderTicker();
+        }
+      } catch (err) {
+        console.error("Failed to fetch notices", err);
+      }
+    }
+
+    function renderSlides() {
+      if (notices.length === 0) {
+        cardFrame.innerHTML = "";
+        cardFrame.appendChild(emptyBoard);
+        emptyBoard.style.display = "block";
+        progressDots.innerHTML = "";
+        return;
+      }
+      emptyBoard.style.display = "none";
+
+      cardFrame.innerHTML = notices.map((n, i) => `
+        <div class="notice-slide glass ${priorityClass(n.priority)} ${i === activeIndex ? "active" : ""}" data-index="${i}">
+          <div class="slide-badges">
+            <span class="slide-badge">${n.priority}</span>
+            <span class="slide-badge cat">${n.category}</span>
+          </div>
+          <div class="slide-title">${escapeHtml(n.title)}</div>
+          <div class="slide-content">${escapeHtml(n.content)}</div>
+          <div class="slide-meta">Posted ${fmtDate(n.createdAt)}</div>
+        </div>
+      `).join("");
+
+      progressDots.innerHTML = notices.map((_, i) =>
+        `<div class="dot ${i === activeIndex ? "active" : ""}"></div>`
+      ).join("");
+    }
+
+    function renderTicker() {
+      if (notices.length === 0) {
+        tickerTrack.innerHTML = "";
+        return;
+      }
+      const items = notices.map((n) => `
+        <div class="ticker-item ${priorityClass(n.priority)}">
+          <span class="tdot"></span>${escapeHtml(n.title)}
+        </div>
+      `).join("");
+      // duplicate for seamless infinite scroll
+      tickerTrack.innerHTML = items + items;
+    }
+
+    function goToSlide(i) {
+      if (notices.length === 0) return;
+      activeIndex = ((i % notices.length) + notices.length) % notices.length;
+      document.querySelectorAll(".notice-slide").forEach((el) =>
+        el.classList.toggle("active", Number(el.dataset.index) === activeIndex)
+      );
+      document.querySelectorAll(".dot").forEach((el, idx) =>
+        el.classList.toggle("active", idx === activeIndex)
+      );
+    }
+
+    function startSlideshow() {
+      clearInterval(slideTimer);
+      slideTimer = setInterval(() => goToSlide(activeIndex + 1), SLIDE_MS);
+    }
+
+    function tickClock() {
+      const now = new Date();
+      document.getElementById("clockTime").textContent =
+        now.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" });
+      document.getElementById("clockDate").textContent =
+        now.toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" });
+    }
+
+    tickClock();
+    setInterval(tickClock, 1000);
+
+    fetchNotices().then(() => { renderSlides(); renderTicker(); startSlideshow(); });
+    setInterval(fetchNotices, REFRESH_MS);
+
+    // manual navigation (arrow keys) — handy when demoing on a laptop before mounting on the TV
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowRight") { goToSlide(activeIndex + 1); startSlideshow(); }
+      if (e.key === "ArrowLeft") { goToSlide(activeIndex - 1); startSlideshow(); }
+    });
+  </script>
+</body>
+</html>

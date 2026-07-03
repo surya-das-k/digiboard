@@ -1,0 +1,11 @@
+RewriteEngine On
+
+# /api/* -> api/index.php (front controller does its own routing internally)
+RewriteRule ^api/(.*)$ api/index.php [L,QSA]
+
+# Root -> login page
+RewriteRule ^$ public/login.html [L]
+
+# Everything else -> serve from public/ if it exists there
+RewriteCond %{DOCUMENT_ROOT}/public/%{REQUEST_URI} -f
+RewriteRule ^(.*)$ public/$1 [L]

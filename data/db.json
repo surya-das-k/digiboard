@@ -1,0 +1,38 @@
+{
+    "admin": {
+        "email": "admin@gmail.com",
+        "passwordHash": "$2y$10$XIzRMH8k21GuVhyI3lG5Fek3y9oyLgmvOBHpR1OgLRRT0iHj/gkhi"
+    },
+    "notices": [
+        {
+            "id": "n1001",
+            "title": "Welcome to DigiBoard",
+            "content": "This is your live digital notice board. Add, edit or remove notices from the admin dashboard and they will appear here instantly.",
+            "category": "general",
+            "priority": "normal",
+            "active": true,
+            "createdAt": "2026-07-01T09:00:00.000Z",
+            "expiresAt": null
+        },
+        {
+            "id": "n1002",
+            "title": "Semester Exam Schedule Released",
+            "content": "The final semester examination timetable has been published. Please check the notice board or portal for your slot.",
+            "category": "academic",
+            "priority": "urgent",
+            "active": true,
+            "createdAt": "2026-07-01T09:05:00.000Z",
+            "expiresAt": null
+        },
+        {
+            "id": "n1003",
+            "title": "Campus Wi-Fi Maintenance",
+            "content": "Wi-Fi services will be intermittently unavailable this weekend due to scheduled network upgrades.",
+            "category": "event",
+            "priority": "medium",
+            "active": true,
+            "createdAt": "2026-07-01T09:10:00.000Z",
+            "expiresAt": null
+        }
+    ]
+}

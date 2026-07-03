@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>DigiBoard — Admin Sign In</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/theme.css" />
+<style>
+  body {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+
+  .login-wrap {
+    width: 100%;
+    max-width: 420px;
+    position: relative;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 32px;
+    justify-content: center;
+  }
+
+  .brand-mark {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, var(--accent-cyan), var(--accent-violet));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-display);
+    font-weight: 700;
+    color: #06090f;
+    font-size: 18px;
+    box-shadow: 0 0 24px rgba(0, 212, 255, 0.35);
+  }
+
+  .brand-name {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 20px;
+    letter-spacing: -0.02em;
+  }
+
+  .card {
+    padding: 40px 36px 32px;
+  }
+
+  .card h1 {
+    font-size: 24px;
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+
+  .card .sub {
+    color: var(--text-muted);
+    font-size: 14px;
+    margin-bottom: 28px;
+    display: block;
+  }
+
+  .field {
+    margin-bottom: 18px;
+  }
+
+  .field label {
+    display: block;
+    font-size: 12px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+  }
+
+  .field input {
+    width: 100%;
+    padding: 13px 14px;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--border-glass);
+    border-radius: var(--radius-sm);
+    color: var(--text-primary);
+    font-family: var(--font-body);
+    font-size: 14.5px;
+    transition: border-color 0.15s ease, background 0.15s ease;
+  }
+
+  .field input:focus {
+    border-color: var(--accent-cyan);
+    background: rgba(0, 212, 255, 0.04);
+    outline: none;
+  }
+
+  .field input::placeholder {
+    color: var(--text-faint);
+  }
+
+  .submit-btn {
+    width: 100%;
+    padding: 13px;
+    margin-top: 6px;
+    border: none;
+    border-radius: var(--radius-sm);
+    background: linear-gradient(135deg, var(--accent-cyan), #0090c9);
+    color: #06090f;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 15px;
+    cursor: pointer;
+    transition: transform 0.12s ease, box-shadow 0.12s ease, opacity 0.12s ease;
+    box-shadow: 0 4px 20px rgba(0, 212, 255, 0.25);
+  }
+
+  .submit-btn:hover { transform: translateY(-1px); box-shadow: 0 6px 26px rgba(0, 212, 255, 0.35); }
+  .submit-btn:active { transform: translateY(0); }
+  .submit-btn:disabled { opacity: 0.6; cursor: wait; transform: none; }
+
+  .error-box {
+    display: none;
+    background: var(--accent-red-dim);
+    border: 1px solid rgba(255, 71, 87, 0.3);
+    color: #ffb3ba;
+    font-size: 13.5px;
+    padding: 10px 14px;
+    border-radius: var(--radius-sm);
+    margin-bottom: 18px;
+  }
+
+  .error-box.show { display: block; }
+
+  .back-link {
+    display: block;
+    text-align: center;
+    margin-top: 22px;
+    font-size: 13px;
+    color: var(--text-muted);
+    text-decoration: none;
+  }
+  .back-link:hover { color: var(--accent-cyan); }
+
+  .glow-ring {
+    position: absolute;
+    inset: -60px;
+    z-index: -1;
+    background: radial-gradient(circle at 50% 0%, rgba(0, 212, 255, 0.08), transparent 60%);
+    pointer-events: none;
+  }
+</style>
+</head>
+<body>
+  <div class="login-wrap">
+    <div class="glow-ring"></div>
+    <div class="brand">
+      <div class="brand-mark">DB</div>
+      <div class="brand-name">DigiBoard</div>
+    </div>
+
+    <form class="card glass" id="loginForm" novalidate>
+      <h1>Admin sign in</h1>
+      <span class="sub">Manage notices for the display board.</span>
+
+      <div class="error-box" id="errorBox"></div>
+
+      <div class="field">
+        <label for="email">Email</label>
+        <input type="email" id="email" name="email" placeholder="admin@gmail.com" autocomplete="username" required />
+      </div>
+
+      <div class="field">
+        <label for="password">Password</label>
+        <input type="password" id="password" name="password" placeholder="••••••••" autocomplete="current-password" required />
+      </div>
+
+      <button type="submit" class="submit-btn" id="submitBtn">Sign in</button>
+      <a href="display.html" class="back-link">View the notice board instead →</a>
+    </form>
+  </div>
+
+  <script src="js/api.js"></script>
+  <script>
+    const form = document.getElementById("loginForm");
+    const errorBox = document.getElementById("errorBox");
+    const submitBtn = document.getElementById("submitBtn");
+
+    // Already signed in? Skip straight to dashboard.
+    if (DigiAPI.getToken()) {
+      window.location.href = "dashboard.html";
+    }
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      errorBox.classList.remove("show");
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Signing in…";
+
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value;
+
+      try {
+        await DigiAPI.login(email, password);
+        window.location.href = "dashboard.html";
+      } catch (err) {
+        errorBox.textContent = err.message || "Something went wrong. Try again.";
+        errorBox.classList.add("show");
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Sign in";
+      }
+    });
+  </script>
+</body>
+</html>

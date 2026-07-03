@@ -1,0 +1,484 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>DigiBoard — Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/theme.css" />
+<style>
+  body { padding-bottom: 60px; }
+
+  /* ---------- top bar ---------- */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 28px;
+    background: rgba(10, 13, 20, 0.75);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--border-glass);
+  }
+
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand-mark {
+    width: 32px; height: 32px; border-radius: 8px;
+    background: linear-gradient(135deg, var(--accent-cyan), var(--accent-violet));
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--font-display); font-weight: 700; color: #06090f; font-size: 14px;
+  }
+  .brand-name { font-family: var(--font-display); font-weight: 600; font-size: 16px; }
+
+  .topbar-actions { display: flex; align-items: center; gap: 10px; }
+
+  .btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 9px 16px; border-radius: var(--radius-sm);
+    font-family: var(--font-body); font-weight: 500; font-size: 13.5px;
+    border: 1px solid var(--border-glass); background: transparent; color: var(--text-primary);
+    cursor: pointer; text-decoration: none; transition: all 0.15s ease;
+  }
+  .btn:hover { border-color: var(--border-glass-strong); background: var(--panel-glass-strong); }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--accent-cyan), #0090c9);
+    color: #06090f; border: none; font-weight: 600;
+    box-shadow: 0 4px 16px rgba(0, 212, 255, 0.25);
+  }
+  .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(0, 212, 255, 0.32); background: linear-gradient(135deg, var(--accent-cyan), #0090c9); }
+  .btn-ghost { color: var(--text-muted); }
+
+  .email-pill {
+    font-family: var(--font-mono); font-size: 12px; color: var(--text-muted);
+    padding: 6px 12px; border: 1px solid var(--border-glass); border-radius: 20px;
+    display: none;
+  }
+  @media (min-width: 640px) { .email-pill { display: inline-block; } }
+
+  /* ---------- page ---------- */
+  .page {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 28px 24px 0;
+  }
+
+  .page-head {
+    display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: 16px;
+    margin-bottom: 24px;
+  }
+  .page-head h1 { font-size: 26px; margin-bottom: 4px; }
+  .page-head .sub { color: var(--text-muted); font-size: 14px; }
+
+  .stats-row {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 12px; margin-bottom: 24px;
+  }
+  .stat-card { padding: 16px 18px; }
+  .stat-num { font-family: var(--font-display); font-size: 26px; font-weight: 700; }
+  .stat-label { font-size: 12px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; margin-top: 2px; }
+
+  .toolbar {
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;
+    gap: 12px; margin-bottom: 18px;
+  }
+  .filter-chips { display: flex; gap: 8px; flex-wrap: wrap; }
+  .chip {
+    padding: 7px 14px; border-radius: 20px; font-size: 12.5px; font-weight: 500;
+    border: 1px solid var(--border-glass); color: var(--text-muted); cursor: pointer;
+    background: transparent; transition: all 0.15s ease;
+  }
+  .chip.active { border-color: var(--accent-cyan); color: var(--accent-cyan); background: var(--accent-cyan-dim); }
+
+  /* ---------- notice cards ---------- */
+  .notice-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 16px; margin-bottom: 40px;
+  }
+
+  .notice-card {
+    padding: 20px 20px 16px;
+    position: relative;
+    border-left: 3px solid var(--p-color, var(--accent-cyan));
+    transition: transform 0.15s ease, border-color 0.15s ease;
+  }
+  .notice-card.inactive { opacity: 0.5; }
+  .notice-card:hover { transform: translateY(-2px); }
+
+  .nc-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+  .nc-badges { display: flex; gap: 6px; }
+  .badge {
+    font-size: 10.5px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em;
+    padding: 3px 9px; border-radius: 20px; color: var(--p-color); background: var(--p-dim);
+  }
+  .badge-category { color: var(--text-muted); background: rgba(255,255,255,0.05); }
+
+  .nc-title { font-size: 16px; font-weight: 600; margin-bottom: 6px; font-family: var(--font-display); }
+  .nc-content {
+    font-size: 13.5px; color: var(--text-muted); line-height: 1.5;
+    display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+    margin-bottom: 14px; min-height: 58px;
+  }
+
+  .nc-meta { font-size: 11px; color: var(--text-faint); font-family: var(--font-mono); margin-bottom: 14px; }
+
+  .nc-actions { display: flex; gap: 8px; border-top: 1px solid var(--border-glass); padding-top: 12px; }
+  .icon-btn {
+    flex: 1; padding: 7px; border-radius: 8px; border: 1px solid var(--border-glass);
+    background: transparent; color: var(--text-muted); cursor: pointer; font-size: 12px; font-weight: 500;
+    display: flex; align-items: center; justify-content: center; gap: 5px;
+    transition: all 0.15s ease;
+  }
+  .icon-btn:hover { color: var(--text-primary); border-color: var(--border-glass-strong); }
+  .icon-btn.danger:hover { color: var(--accent-red); border-color: rgba(255,71,87,0.4); background: var(--accent-red-dim); }
+  .icon-btn.toggle-on { color: var(--accent-green); }
+
+  .empty-state {
+    text-align: center; padding: 60px 20px; color: var(--text-muted);
+  }
+  .empty-state .big { font-size: 40px; margin-bottom: 10px; }
+
+  /* ---------- modal ---------- */
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(5, 7, 12, 0.7);
+    backdrop-filter: blur(4px); display: none; align-items: center; justify-content: center;
+    z-index: 100; padding: 20px;
+  }
+  .modal-overlay.show { display: flex; }
+  .modal {
+    width: 100%; max-width: 520px; padding: 28px; max-height: 90vh; overflow-y: auto;
+  }
+  .modal h2 { font-size: 19px; margin-bottom: 20px; }
+  .field { margin-bottom: 16px; }
+  .field label {
+    display: block; font-size: 12px; font-weight: 500; text-transform: uppercase;
+    letter-spacing: 0.05em; color: var(--text-muted); margin-bottom: 7px;
+  }
+  .field input, .field textarea, .field select {
+    width: 100%; padding: 11px 13px; background: rgba(255,255,255,0.03);
+    border: 1px solid var(--border-glass); border-radius: var(--radius-sm);
+    color: var(--text-primary); font-family: var(--font-body); font-size: 14px;
+  }
+  .field textarea { resize: vertical; min-height: 90px; }
+  .field input:focus, .field textarea:focus, .field select:focus { border-color: var(--accent-cyan); outline: none; }
+  .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .field-check { display: flex; align-items: center; gap: 8px; margin-bottom: 20px; }
+  .field-check input { width: auto; }
+  .field-check label { margin: 0; text-transform: none; font-size: 13.5px; color: var(--text-primary); }
+
+  .modal-actions { display: flex; gap: 10px; justify-content: flex-end; }
+
+  .toast {
+    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(20px);
+    background: var(--panel-glass-strong); border: 1px solid var(--border-glass-strong);
+    padding: 12px 20px; border-radius: 12px; font-size: 13.5px; opacity: 0; pointer-events: none;
+    transition: all 0.25s ease; z-index: 200; backdrop-filter: blur(12px);
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  .toast.error { border-color: rgba(255,71,87,0.4); color: #ffb3ba; }
+  .toast.success { border-color: rgba(34,197,94,0.4); color: #a7f3c4; }
+
+  @media (max-width: 560px) {
+    .topbar { padding: 14px 16px; }
+    .field-row { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="brand">
+      <div class="brand-mark">DB</div>
+      <div class="brand-name">DigiBoard</div>
+    </div>
+    <div class="topbar-actions">
+      <span class="email-pill mono" id="emailPill"></span>
+      <a href="display.html" target="_blank" class="btn btn-ghost">Preview board ↗</a>
+      <button class="btn btn-primary" id="newNoticeBtn">+ New notice</button>
+      <button class="btn btn-ghost" id="logoutBtn">Sign out</button>
+    </div>
+  </div>
+
+  <div class="page">
+    <div class="page-head">
+      <div>
+        <h1>Notices</h1>
+        <span class="sub">Everything here is pushed live to the display board instantly.</span>
+      </div>
+    </div>
+
+    <div class="stats-row">
+      <div class="stat-card glass"><div class="stat-num" id="statTotal">0</div><div class="stat-label">Total</div></div>
+      <div class="stat-card glass"><div class="stat-num" id="statActive">0</div><div class="stat-label">Live now</div></div>
+      <div class="stat-card glass"><div class="stat-num" id="statUrgent">0</div><div class="stat-label">Urgent</div></div>
+      <div class="stat-card glass"><div class="stat-num" id="statInactive">0</div><div class="stat-label">Hidden</div></div>
+    </div>
+
+    <div class="toolbar">
+      <div class="filter-chips" id="filterChips">
+        <button class="chip active" data-filter="all">All</button>
+        <button class="chip" data-filter="active">Live</button>
+        <button class="chip" data-filter="inactive">Hidden</button>
+        <button class="chip" data-filter="urgent">Urgent</button>
+      </div>
+    </div>
+
+    <div class="notice-grid" id="noticeGrid"></div>
+  </div>
+
+  <!-- Create / Edit modal -->
+  <div class="modal-overlay" id="modalOverlay">
+    <form class="modal glass" id="noticeForm">
+      <h2 id="modalTitle">New notice</h2>
+      <input type="hidden" id="noticeId" />
+
+      <div class="field">
+        <label for="title">Title</label>
+        <input type="text" id="title" maxlength="120" placeholder="e.g. Semester exam schedule released" required />
+      </div>
+
+      <div class="field">
+        <label for="content">Content</label>
+        <textarea id="content" maxlength="600" placeholder="Write the notice text as it should appear on the board…" required></textarea>
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label for="category">Category</label>
+          <select id="category">
+            <option value="general">General</option>
+            <option value="academic">Academic</option>
+            <option value="event">Event</option>
+            <option value="admin">Administrative</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="priority">Priority</label>
+          <select id="priority">
+            <option value="normal">Normal</option>
+            <option value="medium">Medium</option>
+            <option value="urgent">Urgent</option>
+            <option value="info">Info</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="expiresAt">Expires (optional)</label>
+        <input type="datetime-local" id="expiresAt" />
+      </div>
+
+      <div class="field-check">
+        <input type="checkbox" id="active" checked />
+        <label for="active">Show on the live board</label>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" id="cancelBtn">Cancel</button>
+        <button type="submit" class="btn btn-primary" id="saveBtn">Save notice</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="js/api.js"></script>
+  <script>
+    // ---- guard ----
+    if (!DigiAPI.getToken()) window.location.href = "login.html";
+    document.getElementById("emailPill").textContent = DigiAPI.getEmail() || "";
+
+    document.getElementById("logoutBtn").addEventListener("click", () => DigiAPI.logout());
+
+    // ---- state ----
+    let notices = [];
+    let currentFilter = "all";
+
+    const grid = document.getElementById("noticeGrid");
+    const overlay = document.getElementById("modalOverlay");
+    const form = document.getElementById("noticeForm");
+    const toast = document.getElementById("toast");
+
+    function showToast(msg, type = "success") {
+      toast.textContent = msg;
+      toast.className = `toast show ${type}`;
+      setTimeout(() => (toast.className = "toast"), 2600);
+    }
+
+    function fmtDate(iso) {
+      if (!iso) return "";
+      const d = new Date(iso);
+      return d.toLocaleString(undefined, { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
+    }
+
+    function priorityClass(p) {
+      return `priority-${p || "normal"}`;
+    }
+
+    async function loadNotices() {
+      try {
+        notices = await DigiAPI.notices.list(false);
+        renderStats();
+        renderGrid();
+      } catch (err) {
+        showToast(err.message, "error");
+      }
+    }
+
+    function renderStats() {
+      document.getElementById("statTotal").textContent = notices.length;
+      document.getElementById("statActive").textContent = notices.filter((n) => n.active).length;
+      document.getElementById("statUrgent").textContent = notices.filter((n) => n.priority === "urgent").length;
+      document.getElementById("statInactive").textContent = notices.filter((n) => !n.active).length;
+    }
+
+    function filteredNotices() {
+      switch (currentFilter) {
+        case "active": return notices.filter((n) => n.active);
+        case "inactive": return notices.filter((n) => !n.active);
+        case "urgent": return notices.filter((n) => n.priority === "urgent");
+        default: return notices;
+      }
+    }
+
+    function renderGrid() {
+      const list = filteredNotices();
+      if (list.length === 0) {
+        grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;">
+          <div class="big">🗒️</div>
+          <div>No notices here yet. Create one to get the board moving.</div>
+        </div>`;
+        return;
+      }
+
+      grid.innerHTML = list.map((n) => `
+        <div class="notice-card glass ${priorityClass(n.priority)} ${!n.active ? "inactive" : ""}" data-id="${n.id}">
+          <div class="nc-top">
+            <div class="nc-badges">
+              <span class="badge">${n.priority}</span>
+              <span class="badge badge-category">${n.category}</span>
+            </div>
+          </div>
+          <div class="nc-title">${escapeHtml(n.title)}</div>
+          <div class="nc-content">${escapeHtml(n.content)}</div>
+          <div class="nc-meta">Posted ${fmtDate(n.createdAt)}${n.expiresAt ? " · Expires " + fmtDate(n.expiresAt) : ""}</div>
+          <div class="nc-actions">
+            <button class="icon-btn toggle-btn ${n.active ? "toggle-on" : ""}" data-id="${n.id}">${n.active ? "● Live" : "○ Hidden"}</button>
+            <button class="icon-btn edit-btn" data-id="${n.id}">Edit</button>
+            <button class="icon-btn danger delete-btn" data-id="${n.id}">Delete</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function escapeHtml(str) {
+      const div = document.createElement("div");
+      div.textContent = str;
+      return div.innerHTML;
+    }
+
+    // ---- filters ----
+    document.getElementById("filterChips").addEventListener("click", (e) => {
+      const btn = e.target.closest(".chip");
+      if (!btn) return;
+      document.querySelectorAll(".chip").forEach((c) => c.classList.remove("active"));
+      btn.classList.add("active");
+      currentFilter = btn.dataset.filter;
+      renderGrid();
+    });
+
+    // ---- grid actions (event delegation) ----
+    grid.addEventListener("click", async (e) => {
+      const id = e.target.dataset.id;
+      if (!id) return;
+
+      if (e.target.classList.contains("toggle-btn")) {
+        try {
+          await DigiAPI.notices.toggle(id);
+          await loadNotices();
+        } catch (err) { showToast(err.message, "error"); }
+      }
+
+      if (e.target.classList.contains("edit-btn")) {
+        openModal(notices.find((n) => n.id === id));
+      }
+
+      if (e.target.classList.contains("delete-btn")) {
+        if (confirm("Delete this notice? This can't be undone.")) {
+          try {
+            await DigiAPI.notices.remove(id);
+            showToast("Notice deleted");
+            await loadNotices();
+          } catch (err) { showToast(err.message, "error"); }
+        }
+      }
+    });
+
+    // ---- modal ----
+    function openModal(notice) {
+      form.reset();
+      document.getElementById("noticeId").value = notice ? notice.id : "";
+      document.getElementById("modalTitle").textContent = notice ? "Edit notice" : "New notice";
+      document.getElementById("title").value = notice ? notice.title : "";
+      document.getElementById("content").value = notice ? notice.content : "";
+      document.getElementById("category").value = notice ? notice.category : "general";
+      document.getElementById("priority").value = notice ? notice.priority : "normal";
+      document.getElementById("active").checked = notice ? notice.active : true;
+      document.getElementById("expiresAt").value = notice && notice.expiresAt
+        ? new Date(notice.expiresAt).toISOString().slice(0, 16)
+        : "";
+      overlay.classList.add("show");
+      document.getElementById("title").focus();
+    }
+
+    function closeModal() {
+      overlay.classList.remove("show");
+    }
+
+    document.getElementById("newNoticeBtn").addEventListener("click", () => openModal(null));
+    document.getElementById("cancelBtn").addEventListener("click", closeModal);
+    overlay.addEventListener("click", (e) => { if (e.target === overlay) closeModal(); });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeModal(); });
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const id = document.getElementById("noticeId").value;
+      const payload = {
+        title: document.getElementById("title").value.trim(),
+        content: document.getElementById("content").value.trim(),
+        category: document.getElementById("category").value,
+        priority: document.getElementById("priority").value,
+        active: document.getElementById("active").checked,
+        expiresAt: document.getElementById("expiresAt").value
+          ? new Date(document.getElementById("expiresAt").value).toISOString()
+          : null,
+      };
+
+      const saveBtn = document.getElementById("saveBtn");
+      saveBtn.disabled = true;
+      saveBtn.textContent = "Saving…";
+
+      try {
+        if (id) {
+          await DigiAPI.notices.update(id, payload);
+          showToast("Notice updated");
+        } else {
+          await DigiAPI.notices.create(payload);
+          showToast("Notice created");
+        }
+        closeModal();
+        await loadNotices();
+      } catch (err) {
+        showToast(err.message, "error");
+      } finally {
+        saveBtn.disabled = false;
+        saveBtn.textContent = "Save notice";
+      }
+    });
+
+    loadNotices();
+  </script>
+</body>
+</html>
